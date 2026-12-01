@@ -71,6 +71,21 @@ What changed because of UJI:
 
 ## Submit
 
-- Status: built + UJI passed. Bundle/check/submit by this session under
-  james's "Lanjut" approval (main chat, 2026-12-01 14:41–14:43 WIB).
-- Submission id / claim code: (to be filled after submit).
+- Status: built + UJI passed + pushed (HEAD 406af57c… before this note).
+  Bundle ATTEMPTED 2026-12-01 ~15:08 WIB by author session
+  a8c922dd-c2d6-4ea3-aac7-b9cbe778c09a: the kit refused —
+  `--muse-usage … holds no usage row` — because a Muse subagent's usage
+  rows are written only when its run completes (kit RULES, bundle step).
+  Per those rules the subagent does not bundle or submit; the top-level
+  agent attaches the rows and finishes. Everything else is ready:
+  repo public + About set, ls-remote == HEAD, quota can_submit = true.
+- PARENT, finish before 16:10 WIB: (1) SELECT the usage rows for agent
+  a8c922dd-c2d6-4ea3-aac7-b9cbe778c09a from muse.db into
+  ~/workspace/makefun-useless-invention-pitch/muse-usage.jsonl;
+  (2) bundle with the exact command in .tmp/bundle.log's invocation
+  (same flags; session = the author's jsonl, parent-session = main
+  e11e88c9…); (3) check --kit kit --repo . --commit <final HEAD>;
+  (4) submit --repo-url https://github.com/Sidik9991/makefun-useless-invention-pitch
+  --title "The Waterproof Sponge — a useless invention pitch";
+  (5) verify GET /api/submissions/<id>/status.
+- Submission id / claim code: (to be filled by parent after submit).
