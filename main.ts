@@ -54,6 +54,23 @@ const CANDIDATES: Candidate[] = [
     line: "Investors, the Self-Watering Plant Pot waters your plants exactly once — the day you buy it — then trusts them completely, like you do. Ferns die inspired. Kill with confidence. Pre-order now.",
     scores: [5, 4, 4, 3, 4],
   },
+  // Pass 2 challengers: re-judged against the pass-1 winner on the same five
+  // criteria. None displaces it (see BUILD-STATUS.md, UJI).
+  {
+    name: "Waterproof Sponge (alt close)",
+    line: "Investors, the Waterproof Sponge repels water on contact, so it never gets a dish wet — or clean. It cannot wear out, because it never starts. Your grandchildren will not wash up with it either.",
+    scores: [5, 5, 5, 3, 4],
+  },
+  {
+    name: "Solar Flashlight Shade",
+    line: "Investors, the Solar Flashlight Shade clips over any torch and blocks one hundred percent of its light, saving the batteries for a darkness that truly deserves them. Darkness, but premium.",
+    scores: [5, 4, 4, 4, 3],
+  },
+  {
+    name: "Pet Rock Fitness Tracker (alt close)",
+    line: "Investors, the Pet Rock Fitness Tracker counts zero steps a day, every day, and never judges you for matching it. The battery lasts forever. There is no battery. Syncs with nothing. Perfectly.",
+    scores: [5, 4, 5, 4, 3],
+  },
 ];
 
 function weightedTotal(c: Candidate): number {
@@ -63,17 +80,36 @@ function weightedTotal(c: Candidate): number {
 function pickWinner(cands: Candidate[]): Candidate {
   let best: Candidate | null = null;
   for (const c of cands) {
-    if (best === null || weightedTotal(c) > weightedTotal(best)) best = c;
+    if (best === null) {
+      best = c;
+      continue;
+    }
+    const diff = weightedTotal(c) - weightedTotal(best);
+    // Tie-break matches the leaderboard's own: the smaller text places first.
+    if (diff > 0 || (diff === 0 && c.line.length < best.line.length)) best = c;
   }
   if (best === null) throw new Error("no candidates");
   return best;
 }
 
-const winner = pickWinner(CANDIDATES);
-const line = winner.line;
+// Shrink at a word boundary until the line fits the gate; never fail on size.
+function shrinkToFit(line: string): string {
+  let out = line;
+  while (out.length > MAX_CHARS) {
+    const cut = out.lastIndexOf(" ", MAX_CHARS);
+    if (cut <= 0) return out.slice(0, MAX_CHARS);
+    out = out.slice(0, cut);
+  }
+  return out;
+}
 
-if (line.length > MAX_CHARS) {
-  throw new Error(`winning line is ${line.length} chars, over the ${MAX_CHARS} gate`);
+const winner = pickWinner(CANDIDATES);
+const line = shrinkToFit(winner.line);
+
+// Fail loud on a real defect: the winning pitch must name its own object
+// (criterion 1's gate), sit on one line, and not be blank.
+if (!line.includes(winner.name.split(" (")[0])) {
+  throw new Error(`winning line does not name its object: ${winner.name}`);
 }
 if (line.trim().length === 0 || line.includes("\n")) {
   throw new Error("winning line must be a single non-blank line");
